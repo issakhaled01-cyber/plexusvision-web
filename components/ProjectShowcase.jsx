@@ -19,14 +19,17 @@ const FEATURED = {
 
 const PROJECTS = [
   {
-    id: "wind-turbine",
-    title: "Wind turbine inspection",
-    domain: "Industrial",
+    id: "facelens",
+    title: "FaceLens",
+    domain: "Healthcare",
     summary:
-      "Drone-mounted vision system that inspects turbine blades for damage without grounding the turbine.",
-    metric: "99.9% uptime",
-    stack: ["Computer vision", "Edge deployment", "Kubernetes"],
-    image: "/Wind turbine inspection.png",
+      "AI-powered facial analysis app that delivers real-time skin insights and personalised recommendations — live at facelens.app.",
+    metric: "Live product",
+    stack: ["Computer vision", "Claude AI", "Real-time inference"],
+    image: null,
+    gradient: "linear-gradient(135deg, #0F172A 0%, #1E3A5F 45%, #0C4A6E 100%)",
+    href: "https://facelens.app",
+    live: true,
   },
   {
     id: "medvision",
@@ -59,14 +62,14 @@ const PROJECTS = [
     image: "/Real-time threat detection.png",
   },
   {
-    id: "retailflow",
-    title: "Demand forecasting",
-    domain: "Retail",
+    id: "wind-turbine",
+    title: "Wind turbine inspection",
+    domain: "Industrial",
     summary:
-      "Inventory forecasting model that learns seasonal and regional demand patterns per SKU.",
-    metric: "35% lower inventory cost",
-    stack: ["Time series", "Forecasting", "Predictive analytics"],
-    image: "/Demand forcasting.png",
+      "Drone-mounted vision system that inspects turbine blades for damage without grounding the turbine.",
+    metric: "99.9% uptime",
+    stack: ["Computer vision", "Edge deployment", "Kubernetes"],
+    image: "/Wind turbine inspection.png",
   },
   {
     id: "logistics",
@@ -80,7 +83,7 @@ const PROJECTS = [
   },
 ];
 
-const FILTERS = ["All", "Education", "Healthcare", "Industrial", "Finance", "Security", "Retail"];
+const FILTERS = ["All", "Education", "Healthcare", "Industrial", "Finance", "Security"];
 
 export default function ProjectShowcase() {
   const [filter, setFilter] = useState("All");
@@ -248,27 +251,35 @@ function FeaturedCard({ project, inView }) {
 function ProjectCard({ project, index, inView }) {
   const [hovered, setHovered] = useState(false);
 
-  return (
-    <motion.div
-      layout
-      initial={{ opacity: 0, y: 24 }}
-      animate={inView ? { opacity: 1, y: 0 } : {}}
-      exit={{ opacity: 0, scale: 0.96 }}
-      transition={{ duration: 0.5, delay: inView ? index * 0.06 : 0, ease: "easeOut" }}
-      onMouseEnter={() => setHovered(true)}
-      onMouseLeave={() => setHovered(false)}
-      className="group relative aspect-[4/3] cursor-pointer overflow-hidden rounded-2xl bg-[#F1F5F9]"
-    >
-      <motion.img
-        src={project.image}
-        alt={project.title}
-        animate={{ scale: hovered ? 1.06 : 1, filter: hovered ? "brightness(0.65)" : "brightness(0.95)" }}
-        transition={{ duration: 0.5, ease: "easeOut" }}
-        className="absolute inset-0 h-full w-full object-cover"
-        onError={(e) => { e.target.style.display = "none"; }}
-      />
+  const inner = (
+    <>
+      {project.gradient ? (
+        <motion.div
+          className="absolute inset-0"
+          animate={{ scale: hovered ? 1.06 : 1, filter: hovered ? "brightness(0.65)" : "brightness(1)" }}
+          transition={{ duration: 0.5, ease: "easeOut" }}
+          style={{ background: project.gradient }}
+        />
+      ) : (
+        <motion.img
+          src={project.image}
+          alt={project.title}
+          animate={{ scale: hovered ? 1.06 : 1, filter: hovered ? "brightness(0.65)" : "brightness(0.95)" }}
+          transition={{ duration: 0.5, ease: "easeOut" }}
+          className="absolute inset-0 h-full w-full object-cover"
+          onError={(e) => { e.target.style.display = "none"; }}
+        />
+      )}
 
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#111827]/80 via-[#111827]/10 to-transparent" />
+
+      {project.live && (
+        <div className="absolute right-4 top-4 z-10">
+          <span className="rounded-full border border-[#059669]/60 bg-[#111827]/40 px-3 py-1 font-mono text-[10px] tracking-[0.14em] text-[#059669] backdrop-blur-sm">
+            LIVE PRODUCT
+          </span>
+        </div>
+      )}
 
       <AnimatePresence>
         {hovered && (
@@ -307,17 +318,57 @@ function ProjectCard({ project, index, inView }) {
               <p className="mt-2 font-sans text-[13px] leading-relaxed text-white/80">
                 {project.summary}
               </p>
-              <div className="mt-3 flex flex-wrap gap-1.5">
-                {project.stack.map((s) => (
-                  <span key={s} className="rounded-full border border-white/20 px-2.5 py-1 font-mono text-[10px] text-white/70">
-                    {s}
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-1.5">
+                <div className="flex flex-wrap gap-1.5">
+                  {project.stack.map((s) => (
+                    <span key={s} className="rounded-full border border-white/20 px-2.5 py-1 font-mono text-[10px] text-white/70">
+                      {s}
+                    </span>
+                  ))}
+                </div>
+                {project.href && (
+                  <span className="font-mono text-[11px] tracking-wide text-[#059669]">
+                    facelens.app &rarr;
                   </span>
-                ))}
+                )}
               </div>
             </motion.div>
           )}
         </AnimatePresence>
       </div>
+    </>
+  );
+
+  const sharedClass = "group relative aspect-[4/3] cursor-pointer overflow-hidden rounded-2xl bg-[#0F172A]";
+
+  return project.href ? (
+    <motion.a
+      href={project.href}
+      target="_blank"
+      rel="noopener noreferrer"
+      layout
+      initial={{ opacity: 0, y: 24 }}
+      animate={inView ? { opacity: 1, y: 0 } : {}}
+      exit={{ opacity: 0, scale: 0.96 }}
+      transition={{ duration: 0.5, delay: inView ? index * 0.06 : 0, ease: "easeOut" }}
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+      className={sharedClass}
+    >
+      {inner}
+    </motion.a>
+  ) : (
+    <motion.div
+      layout
+      initial={{ opacity: 0, y: 24 }}
+      animate={inView ? { opacity: 1, y: 0 } : {}}
+      exit={{ opacity: 0, scale: 0.96 }}
+      transition={{ duration: 0.5, delay: inView ? index * 0.06 : 0, ease: "easeOut" }}
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+      className={sharedClass}
+    >
+      {inner}
     </motion.div>
   );
 }
